@@ -10,6 +10,11 @@ from .metrics import (
     spearman_correlation,
     wilson_confidence_interval,
 )
+from .reporting import (
+    evaluate_judge_alignment,
+    format_report_json,
+    format_report_markdown,
+)
 from .schemas import (
     AgreementResult,
     ConfidenceInterval,
@@ -31,7 +36,10 @@ __all__ = [
     "RankingMetrics",
     "cohens_kappa",
     "compute_correlation",
+    "evaluate_judge_alignment",
     "evaluate_ranking",
+    "format_report_json",
+    "format_report_markdown",
     "ndcg_at_k",
     "pearson_correlation",
     "precision_at_k",
