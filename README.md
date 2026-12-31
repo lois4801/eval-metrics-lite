@@ -1,13 +1,27 @@
-# eval-metrics-lite
+<div align="center">
 
-[![CI](https://github.com/lois4801/eval-metrics-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/lois4801/eval-metrics-lite/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%2B-818CF8)
-![Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-2DD4BF)
-![License](https://img.shields.io/badge/license-MIT-34D399)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img src="assets/hero-light.svg" alt="eval-metrics-lite — statistical AI evaluation and ranking metrics" width="1000">
+</picture>
 
-A lightweight, zero-dependency Python package for **statistical Artificial Intelligence (AI) evaluation and ranking metrics** — built for deterministic Continuous Integration (CI) release gates.
+<br/>
 
----
+[![CI](https://github.com/lois4801/eval-metrics-lite/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/lois4801/eval-metrics-lite/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-4338CA?style=flat-square)
+![Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-0F766E?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-334155?style=flat-square)
+[![Live App](https://img.shields.io/badge/Live%20App-Trueline%20AI-0F766E?style=flat-square)](https://trueline.lodeeka.com)
+
+<p>A lightweight, zero-dependency Python package for <strong>statistical Artificial Intelligence (AI) evaluation and ranking metrics</strong>, built for deterministic Continuous Integration (CI) release gates.</p>
+
+</div>
+
+<img src="assets/divider.svg" alt="" width="100%">
+
+> [!TIP]
+> **Recruiter quick check:** open [Pull Requests](https://github.com/lois4801/eval-metrics-lite/pulls?q=is%3Apr+is%3Amerged), confirm Continuous Integration (CI) is green, then open [Trueline AI](https://trueline.lodeeka.com) to see the same evaluation ideas in the live app.
 
 ## 1. What This Repository Is For (Plain English)
 
@@ -21,6 +35,10 @@ When teams ship Large Language Model (LLM) judges or Machine Learning (ML) recom
 ---
 
 ## 2. Where It Is Applied in the Live Lodeeka Suite
+
+> [!IMPORTANT]
+> This public package is the generic statistical layer used with **Trueline AI** and **Locentra AI**. Private Lodeeka application source code is not included here.
+
 
 While the core commercial **Lodeeka** applications remain private software, `eval-metrics-lite` extracts the generic statistical evaluation layer used across two live deployed microservices:
 
@@ -83,6 +101,43 @@ ranking = evaluate_ranking(recommended=["lead_a", "lead_b", "lead_c"], relevant=
 print(f"Precision@3={ranking.precision_at_k}, NDCG@3={ranking.ndcg_at_k}")
 ```
 
+<details>
+<summary><strong>Sample JSON release-gate report</strong></summary>
+
+Generated locally from the six-case example in the quickstart, using the library's JSON formatter.
+
+```json
+{
+  "suite_name": "trueline-gold-set",
+  "agreement": {
+    "kappa": 1.0,
+    "observed_agreement": 1.0,
+    "expected_agreement": 0.5,
+    "sample_size": 6,
+    "interpretation": "Almost Perfect"
+  },
+  "correlation": {
+    "pearson_r": 0.9994,
+    "spearman_rho": 0.9429,
+    "sample_size": 6
+  },
+  "pass_rate_ci": {
+    "proportion": 1.0,
+    "lower": 0.6097,
+    "upper": 1.0,
+    "successes": 6,
+    "total": 6,
+    "z_score": 1.96
+  },
+  "passed_gate": true,
+  "gate_failures": []
+}
+```
+
+A six-case sample can still produce a wide Wilson interval (`0.6097` to `1.0`). The report shows that uncertainty instead of hiding it.
+
+</details>
+
 ---
 
 ## 5. Logical Pull Request (PR) Breakdown & Quality Gates
@@ -95,6 +150,17 @@ This repository was intentionally built through **small, single-responsibility, 
 | **PR #2** | `feat/core-engine` | Pure-Python Cohen's Kappa, Pearson/Spearman correlation, Wilson CI, Precision@K & NDCG@K + edge-case tests | Keeps mathematical formulas isolated for line-by-line peer review with zero CLI noise. | [View PR #2](https://github.com/lois4801/eval-metrics-lite/pull/2) |
 | **PR #3** | `feat/cli-and-reporting` | Release-gate runner, JSON/Markdown formatters & CI CLI (`exit 0` / `exit 2`) + integration tests | Separates I/O and release-gate policy from stateless mathematical primitives. | [View PR #3](https://github.com/lois4801/eval-metrics-lite/pull/3) |
 | **PR #4** | `docs/animated-readme-and-architecture` | Studio-grade animated workflow, decision-tree, and architecture GIFs + executive walkthrough | Keeps binary documentation assets cleanly decoupled from runtime code diffs. | [View PR #4](https://github.com/lois4801/eval-metrics-lite/pull/4) |
+| **PR #5** | `docs/animated-hero-and-visual-polish` | Self-hosted animated hero banners, Dark/Light switching, GitHub alerts, collapsible sample output, and design tradeoffs | Keeps visual documentation separate from runtime code. | [View PR #5](https://github.com/lois4801/eval-metrics-lite/pull/5) |
+
+---
+
+## 6. Design Decisions, Tradeoffs & Known Limitations
+
+- **Zero runtime dependencies.** The formulas use only the Python standard library, so Continuous Integration (CI) results stay identical across machines and there are no binary wheel surprises. The tradeoff is that very large score arrays are slower than a NumPy implementation.
+- **Schemas ship before formulas.** Input validation rejects length mismatches, duplicate identifiers, and boolean-as-integer values before any metric runs. That makes failures explicit, at the cost of a stricter input contract.
+- **Release gates are exit codes, not a hosted dashboard.** Exit code `0` means the suite cleared its thresholds and exit code `2` means a regression should block the release. Teams that want charts can consume the JSON report themselves.
+- **Small samples stay honest.** Wilson 95% Confidence Intervals widen when the sample is small. The library reports that width; it does not claim statistical power the sample does not have.
+- **Known limitation.** This package does not call a language model, detect dataset drift, or store evaluation history. Those concerns stay in the live Trueline AI service.
 
 ---
 
